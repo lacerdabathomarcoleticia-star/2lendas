@@ -32,7 +32,7 @@
   CD.LOOKS = {
     // Lauricia: vestido preto longo, jaqueta de couro, choker, cabelo PRETO liso, sem óculos
     lauricia: {
-      skin: '#c98b66', hair: '#121016', hairHi: '#34303e', hairStyle: 'long',
+      skin: '#f2cdb3', hair: '#121016', hairHi: '#34303e', hairStyle: 'long',
       outfit: 'dress', main: '#141218', jacket: '#23222b', choker: true,
       lips: '#c23a5c', shoes: '#0b0b0b', serious: true, earrings: true, fem: true, iris: '#4a2a1a',
     },
