@@ -35,12 +35,14 @@
       skin: '#f2cdb3', hair: '#121016', hairHi: '#34303e', hairStyle: 'long',
       outfit: 'dress', main: '#141218', jacket: '#23222b', choker: true,
       lips: '#c23a5c', shoes: '#0b0b0b', serious: true, earrings: true, fem: true, iris: '#4a2a1a',
+      metal: '#dfe4ec', // acessórios de prata
     },
     // Naty: cabelo cacheado volumoso, óculos escuros, cropped preto, jeans claro
     naty: {
-      skin: '#b87751', hair: '#3a2214', hairHi: '#6e4526', hairStyle: 'curly',
+      skin: '#c08259', hair: '#3a2214', hairHi: '#a8693a', hairStyle: 'curly',
       outfit: 'crop', main: '#111111', pants: '#bcc6d6', glasses: true,
-      lips: '#b5525a', shoes: '#f1f1f1', necklace: true, fem: true, earrings: true,
+      lips: '#c7505e', shoes: '#f1f1f1', necklace: true, fem: true, earrings: true,
+      metal: '#ffd166', lens: '#3a1530', // dourado + lente degradê
     },
   };
 
@@ -111,9 +113,9 @@
     } else {
       face(c, L, o.expr || 'normal', side, flip, t);
       hairFront(c, L, side, flip);
-      if (L.glasses) glasses(c, side, flip, o.expr);
+      if (L.glasses) (L.fem ? catGlasses : glasses)(c, L, side, flip, o.expr);
       if (L.earrings && !side) { // brincos de argola dourada
-        c.strokeStyle = '#ffd166'; c.lineWidth = 0.9;
+        c.strokeStyle = L.metal || '#ffd166'; c.lineWidth = 0.9;
         for (const ex of [-10.6, 10.6]) { c.beginPath(); c.arc(ex, -35.6, 1.4, 0, PI * 2); c.stroke(); }
         c.fillStyle = '#fff6c2'; circ(c, -11.1, -34.6, 0.45); c.fill(); circ(c, 10.1, -34.6, 0.45); c.fill();
       }
@@ -155,6 +157,11 @@
         c.beginPath(); c.ellipse(-x0 + 1, -27, 3, 2, 0.6, 0, PI * 2); c.fill();
       }
       c.fillStyle = L.pants; rr(c, x0 + 1, -17, w - 2, 4, 1); c.fill();
+      if (L.fem && !side) { // umbigo, brilho no cropped e botão dourado do jeans
+        c.fillStyle = shade(L.skin, -0.25); ell(c, 0, -17.8, 0.5, 0.7); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.12)'; rr(c, x0 + 2.5, -27, 3, 6, 1.5); c.fill();
+        c.fillStyle = L.metal || '#ffd166'; circ(c, 0, -15, 0.8); c.fill();
+      }
     } else {
       c.fillStyle = L.main; rr(c, x0, -30, w, 17, 4); c.fill();
       if (L.stripe) { c.fillStyle = L.stripe; c.fillRect(x0, -24, w, 3); }
@@ -171,8 +178,24 @@
     }
     // pescoço e acessórios
     c.fillStyle = L.skin; c.fillRect(-2.5, -32.5, 5, 3.5);
-    if (L.choker) { c.fillStyle = '#050505'; c.fillRect(-3.2, -32.5, 6.4, 2); }
-    if (L.necklace && dir === 'down') { c.strokeStyle = '#ffd166'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-3, -30); c.lineTo(0, -27); c.lineTo(3, -30); c.stroke(); }
+    const metal = L.metal || '#ffd166';
+    if (L.choker) {
+      c.fillStyle = '#050505'; c.fillRect(-3.2, -32.5, 6.4, 2);
+      if (dir === 'down') { // argolinha e pingente de prata
+        c.strokeStyle = metal; c.lineWidth = 0.6; c.beginPath(); c.arc(0, -30.2, 0.9, 0, PI * 2); c.stroke();
+        c.fillStyle = metal; c.beginPath(); c.moveTo(0, -29.3); c.lineTo(1, -27.8); c.lineTo(0, -26.3); c.lineTo(-1, -27.8); c.fill();
+        c.fillStyle = '#fff'; circ(c, -0.3, -28.2, 0.3); c.fill();
+      }
+    }
+    if (L.jacket && L.metal && dir === 'down') { // tachinhas e zíper de prata na jaqueta
+      c.fillStyle = metal;
+      for (const sx of [x0 + 1.2, -x0 - 1.2]) for (const sy of [-28, -24, -20]) { circ(c, sx, sy, 0.55); c.fill(); }
+    }
+    if (L.necklace && dir === 'down') { // corrente dourada com coraçãozinho
+      c.strokeStyle = metal; c.lineWidth = 0.7;
+      c.beginPath(); c.moveTo(-3.6, -30.5); c.quadraticCurveTo(0, -25.5, 3.6, -30.5); c.stroke();
+      heart(c, 0, -26.6, 1.3, metal);
+    }
   }
 
   function arms(c, L, side, flip, sw, o, t) {
@@ -224,6 +247,9 @@
     }
     // sobrancelhas
     c.strokeStyle = L.hair; c.lineWidth = 1.3;
+    if (L.glasses && L.fem && expr !== 'angry' && !side) { // sobrancelhas arqueadas aparecendo acima dos óculos
+      for (const x of eyes) { c.beginPath(); c.moveTo(x - 3 * Math.sign(x), -45.6); c.quadraticCurveTo(x + 0.5 * Math.sign(x), -48.2, x + 3.4 * Math.sign(x), -46.4); c.stroke(); }
+    }
     if (!L.glasses || expr === 'angry') {
       for (const x of eyes) {
         c.beginPath();
@@ -271,7 +297,46 @@
     if (L.beard) { c.fillStyle = 'rgba(30,20,15,.35)'; c.beginPath(); c.arc(fx, -38, 9, 0.2, PI - 0.2); c.fill(); }
   }
 
-  function glasses(c, side, flip, expr) {
+  /** Óculos de sol gatinho com lente degradê e armação dourada (Naty). */
+  function catGlasses(c, L, side, flip, expr) {
+    const metal = L.metal || '#ffd166';
+    const lensFill = () => {
+      const g = c.createLinearGradient(0, -44, 0, -37.5);
+      g.addColorStop(0, '#050305'); g.addColorStop(1, L.lens || '#3a1530');
+      return g;
+    };
+    if (side) {
+      c.save(); c.scale(flip, 1);
+      c.beginPath(); c.moveTo(1, -43); c.quadraticCurveTo(5, -44, 8.6, -45);
+      c.quadraticCurveTo(8.4, -40.5, 6.6, -38.8); c.quadraticCurveTo(3, -37.6, 1.2, -39.6); c.closePath();
+      c.fillStyle = lensFill(); c.fill();
+      c.strokeStyle = metal; c.lineWidth = 0.7; c.stroke();
+      c.beginPath(); c.moveTo(1, -42.6); c.lineTo(-6, -41.6); c.stroke(); // haste
+      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(3, -42.2); c.lineTo(5.4, -42.8); c.stroke();
+      c.restore();
+      return;
+    }
+    for (const k of [-1, 1]) {
+      c.save(); c.translate(k * 4.6, 0); c.scale(k, 1);
+      // lente gatinho (ponta pra fora)
+      c.beginPath(); c.moveTo(-3.4, -42.6); c.quadraticCurveTo(0.5, -44, 4.2, -43.4);
+      c.lineTo(6.4, -45.2); c.quadraticCurveTo(5.8, -41, 4.2, -39);
+      c.quadraticCurveTo(0, -36.8, -3.2, -39.2); c.quadraticCurveTo(-4, -41, -3.4, -42.6); c.closePath();
+      c.fillStyle = lensFill(); c.fill();
+      c.strokeStyle = metal; c.lineWidth = 0.75; c.stroke();
+      // reflexo
+      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(-1.8, -41.8); c.lineTo(0.8, -42.6); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.35)'; circ(c, 2.4, -39.6, 0.5); c.fill();
+      c.fillStyle = metal; circ(c, 6.2, -44.9, 0.6); c.fill(); // brilhinho na ponta
+      c.restore();
+    }
+    c.strokeStyle = metal; c.lineWidth = 0.8; // ponte
+    c.beginPath(); c.moveTo(-1.3, -42.2); c.quadraticCurveTo(0, -43.2, 1.3, -42.2); c.stroke();
+    if (expr === 'love') { heart(c, -4.6, -40.6, 2.1, '#ff4d8d'); heart(c, 4.6, -40.6, 2.1, '#ff4d8d'); }
+  }
+
+  function glasses(c, L, side, flip, expr) {
     c.fillStyle = '#060606';
     if (side) { rr(c, flip * 2 - (flip < 0 ? 8 : 0), -43.5, 8, 5, 2); c.fill(); }
     else {
