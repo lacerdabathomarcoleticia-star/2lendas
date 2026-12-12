@@ -1,0 +1,1 @@
+Pasta reservada para substituir os desenhos/sons gerados por código (ver README.md).

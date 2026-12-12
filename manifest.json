@@ -1,0 +1,9 @@
+{
+  "name": "As 2 Lendas do Carpe Diem",
+  "short_name": "2 Lendas",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b0614",
+  "theme_color": "#0b0614"
+}

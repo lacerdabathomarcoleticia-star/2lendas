@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0614">
+  <!-- celular: tela cheia ao adicionar à tela inicial (iPhone e Android) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="2 Lendas">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <title>As 2 Lendas do Carpe Diem</title>
+  <!-- Fontes opcionais: se estiver offline, o jogo usa fontes do sistema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Tela do jogo (Canvas) -->
+  <canvas id="game"></canvas>
+
+  <!-- HUD durante a fase -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <canvas id="hudFace" width="56" height="56"></canvas>
+      <div>
+        <div id="hudName" class="hud-name">LAURICIA</div>
+        <div id="hudMission" class="hud-mission">Missão</div>
+      </div>
+    </div>
+    <div id="hudObjective" class="hud-obj">—</div>
+    <div class="hud-right">
+      <div class="hud-stat"><span>PONTOS</span><b id="hudScore">0</b></div>
+      <div class="hud-stat"><span>TEMPO</span><b id="hudTime">0:00</b></div>
+      <button id="btnPause" class="icon-btn" title="Pausar (P)">⏸</button>
+      <button id="btnMuteHud" class="icon-btn" title="Som (M)">🔊</button>
+    </div>
+  </div>
+  <div id="zoneTag" class="hidden">📍 Entrada</div>
+  <div id="toast" class="hidden"></div>
+  <div id="banner" class="hidden"><h2 id="bannerTitle"></h2><p id="bannerSub"></p></div>
+  <div id="flash"></div>
+
+  <!-- Controles de celular -->
+  <div id="touch" class="hidden">
+    <div id="joy"><div id="joyKnob"></div></div>
+    <div id="touchBtns">
+      <button id="btnB" class="tbtn b">🚩</button>
+      <button id="btnA" class="tbtn a">E</button>
+    </div>
+  </div>
+
+  <!-- ============ TELAS ============ -->
+
+  <!-- Menu inicial -->
+  <section id="scr-menu" class="screen">
+    <div class="menu-box">
+      <div class="title-small">AS</div>
+      <h1 class="title"><span class="n2">2</span> LENDAS</h1>
+      <div class="title-sub">DO CARPE DIEM</div>
+      <canvas id="menuArt" width="420" height="200"></canvas>
+      <div class="btn-col">
+        <button class="btn primary" data-go="select">▶ JOGAR</button>
+        <button class="btn" data-go="howto">❓ COMO JOGAR</button>
+        <button class="btn" data-go="credits">⭐ CRÉDITOS</button>
+      </div>
+      <div id="menuProgress" class="progress"></div>
+      <button id="btnMuteMenu" class="mini-btn">🔊 Som ligado</button>
+    </div>
+  </section>
+
+  <!-- Como jogar -->
+  <section id="scr-howto" class="screen hidden">
+    <div class="panel">
+      <h2>COMO JOGAR</h2>
+      <div class="howto-grid">
+        <div>
+          <h3>🎮 Controles</h3>
+          <p><kbd>W A S D</kbd> ou <kbd>Setas</kbd> — andar</p>
+          <p><kbd>E</kbd> / <kbd>Espaço</kbd> — interagir / confirmar</p>
+          <p><kbd>Q</kbd> — bandeirinha (Lauricia) / recusar (Naty)</p>
+          <p><kbd>P</kbd> / <kbd>Esc</kbd> — pausar &nbsp; <kbd>M</kbd> — som</p>
+          <p>📱 No celular: joystick na esquerda, botões na direita.</p>
+        </div>
+        <div>
+          <h3>🍹 Lauricia — Campo Minado</h3>
+          <p>Copos cobertos estão espalhados pelo Carpe Diem. Chegue perto e aperte <kbd>E</kbd> para revelar.</p>
+          <p>Cada bebida revelada mostra um <b>número</b>: quantas balinhas misteriosas existem dentro do círculo pontilhado ao redor dela.</p>
+          <p>Use a <b>🚩 bandeirinha</b> para marcar copos suspeitos. Revelou uma balinha? GAME OVER!</p>
+          <p>3 níveis, cada um mais difícil.</p>
+        </div>
+        <div>
+          <h3>💘 Naty — Operação Solteiro</h3>
+          <p>Converse com os meninos (<kbd>E</kbd>) e leia as pistas.</p>
+          <p>Achou que é solteiro? <b>Chegar junto</b>. Na dúvida? <b>Próximo</b>.</p>
+          <p>O 📡 radar da Naty pisca em alguns caras… mas ele quase sempre erra. Confie nas conversas!</p>
+          <p>3 foras = derrota. Ache os 5 solteiros antes do tempo acabar.</p>
+        </div>
+      </div>
+      <button class="btn" data-go="menu">← VOLTAR</button>
+    </div>
+  </section>
+
+  <!-- Créditos -->
+  <section id="scr-credits" class="screen hidden">
+    <div class="panel center">
+      <h2>CRÉDITOS</h2>
+      <p class="big">Estrelando<br><b class="pink">LAURICIA</b> — a Cachaceira<br><b class="cyan">NATY</b> — a Pegadora</p>
+      <p>Cenário: <b>Carpe Diem</b> (versão lendária, pixel por pixel)</p>
+      <p>Arte, sons e música gerados por código (Canvas + Web Audio).</p>
+      <p>Bebidas e "balinhas misteriosas" são itens de fantasia. Ninguém bebe nada neste jogo. 😇</p>
+      <p class="small">Feito com HTML5, CSS3 e JavaScript puro.</p>
+      <button class="btn" data-go="menu">← VOLTAR</button>
+    </div>
+  </section>
+
+  <!-- Seleção de personagens -->
+  <section id="scr-select" class="screen hidden">
+    <div class="panel wide">
+      <h2>ESCOLHA SUA LENDA</h2>
+      <div class="cards">
+        <div class="card" data-mission="bebidas">
+          <canvas class="cardArt" width="200" height="200" data-char="lauricia"></canvas>
+          <div class="card-name">LAURICIA</div>
+          <div class="card-nick pink">A Cachaceira</div>
+          <p>Ama uma festa e tem um faro lendário pra bebida. Cara de brava, coração de festa.</p>
+          <div class="card-mission">🍹 CAMPO MINADO — A CAÇA ÀS BEBIDAS</div>
+          <div class="card-status" data-status="bebidas"></div>
+          <button class="btn primary" data-pick="bebidas">ESCOLHER</button>
+        </div>
+        <div class="card" data-mission="solteiro">
+          <canvas class="cardArt" width="200" height="200" data-char="naty"></canvas>
+          <div class="card-name">NATY</div>
+          <div class="card-nick cyan">A Pegadora</div>
+          <p>De óculos escuros até de noite, vive caçando um solteiro… e sempre escolhe o errado.</p>
+          <div class="card-mission">💘 OPERAÇÃO SOLTEIRO</div>
+          <div class="card-status" data-status="solteiro"></div>
+          <button class="btn primary" data-pick="solteiro">ESCOLHER</button>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" data-go="menu">← MENU</button>
+        <button id="btnFinal" class="btn gold hidden" data-go="final">⭐ VER FINAL</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Apresentação da missão -->
+  <section id="scr-intro" class="screen hidden">
+    <div class="panel intro">
+      <canvas id="introArt" width="220" height="240"></canvas>
+      <div class="intro-text">
+        <div id="introWho" class="card-nick pink">LAURICIA — A Cachaceira</div>
+        <h2 id="introTitle">MISSÃO</h2>
+        <div id="introStory"></div>
+        <div class="btn-row">
+          <button class="btn" data-go="select">← VOLTAR</button>
+          <button id="btnStart" class="btn primary">COMEÇAR ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pausa -->
+  <section id="scr-pause" class="screen hidden dim">
+    <div class="panel center small-panel">
+      <h2>PAUSADO</h2>
+      <div class="btn-col">
+        <button class="btn primary" id="btnResume">▶ CONTINUAR</button>
+        <button class="btn" id="btnRestart">↻ REINICIAR FASE</button>
+        <button class="btn" data-go="menu">⌂ VOLTAR AO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diálogo (Operação Solteiro) -->
+  <div id="dialog" class="hidden">
+    <canvas id="dlgFace" width="90" height="90"></canvas>
+    <div class="dlg-body">
+      <div id="dlgName" class="dlg-name">Caio</div>
+      <div id="dlgText" class="dlg-text">…</div>
+      <div id="dlgThought" class="dlg-thought"></div>
+      <div class="dlg-btns">
+        <button id="dlgYes" class="btn primary">💘 CHEGAR JUNTO <small>(E)</small></button>
+        <button id="dlgNo" class="btn">🙅 PRÓXIMO <small>(Q)</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vitória -->
+  <section id="scr-win" class="screen hidden dim">
+    <div class="panel center">
+      <h2 id="winTitle" class="glow-gold">VITÓRIA!</h2>
+      <canvas id="winArt" width="300" height="200"></canvas>
+      <div class="stats"><div>PONTUAÇÃO<b id="winScore">0</b></div><div>TEMPO<b id="winTime">0:00</b></div></div>
+      <p id="winMsg" class="funny"></p>
+      <p id="winExtra" class="small"></p>
+      <div class="btn-row">
+        <button class="btn" data-go="menu">⌂ MENU</button>
+        <button class="btn" id="btnWinAgain">↻ JOGAR DE NOVO</button>
+        <button class="btn primary" id="btnNext">PRÓXIMA MISSÃO ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Derrota -->
+  <section id="scr-lose" class="screen hidden dim">
+    <div class="panel center">
+      <h2 id="loseTitle" class="glow-red">GAME OVER</h2>
+      <canvas id="loseArt" width="300" height="200"></canvas>
+      <div class="stats"><div>PONTUAÇÃO<b id="loseScore">0</b></div><div>TEMPO<b id="loseTime">0:00</b></div></div>
+      <p id="loseMsg" class="funny"></p>
+      <p id="loseExtra" class="small"></p>
+      <div class="btn-row">
+        <button class="btn" data-go="menu">⌂ VOLTAR AO MENU</button>
+        <button class="btn primary" id="btnRetry">↻ TENTAR NOVAMENTE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final -->
+  <section id="scr-final" class="screen hidden">
+    <div class="panel center wide">
+      <div class="title-small">AS</div>
+      <h1 class="title"><span class="n2">2</span> LENDAS</h1>
+      <div class="title-sub">DO CARPE DIEM</div>
+      <canvas id="finalArt" width="520" height="260"></canvas>
+      <div class="final-quotes">
+        <div><b class="pink">LAURICIA, a Cachaceira</b><br>"Sobrevivi ao campo minado."<br><span id="finalScore1" class="small"></span></div>
+        <div><b class="cyan">NATY, a Pegadora</b><br>"O radar estava em dia."<br><span id="finalScore2" class="small"></span></div>
+      </div>
+      <p class="funny">E assim nasceu a lenda. O Carpe Diem nunca mais foi o mesmo.</p>
+      <div class="btn-row">
+        <button class="btn" data-go="menu">⌂ MENU</button>
+        <button class="btn" id="btnResetAll">↻ ZERAR PROGRESSO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scripts (ordem importa; sem módulos para funcionar abrindo o arquivo direto) -->
+  <script src="js/audio.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/mission-bebidas.js"></script>
+  <script src="js/mission-solteiro.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
